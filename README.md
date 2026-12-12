@@ -34,28 +34,24 @@ Izvor podataka: [Fashion MNIST – Kaggle](https://www.kaggle.com/datasets/zalan
 
 4. Struktura projekta
 
+```text
 fashion-mnist-cnn/
-│
 ├── data/
 │   └── raw/
-│
 ├── experiments/
-│
 ├── notebooks/
 │   └── 01_data_exploration.ipynb
-│
 ├── results/
 │   ├── training_history.csv
 │   └── learning_curves.png
-│
 ├── src/
 │   ├── data_preprocessing.py
 │   ├── model.py
 │   └── train.py
-│
 ├── .gitignore
 ├── README.md
 └── requirements.txt
+```
 
 
 5. Analiza i priprema podataka
