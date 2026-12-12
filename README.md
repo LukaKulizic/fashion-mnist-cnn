@@ -36,14 +36,23 @@ Izvor podataka: [Fashion MNIST – Kaggle](https://www.kaggle.com/datasets/zalan
 
 fashion-mnist-cnn/
 │
-├── .venv/
 ├── data/
 │   └── raw/
+│
 ├── experiments/
+│
 ├── notebooks/
 │   └── 01_data_exploration.ipynb
+│
 ├── results/
+│   ├── training_history.csv
+│   └── learning_curves.png
+│
 ├── src/
+│   ├── data_preprocessing.py
+│   ├── model.py
+│   └── train.py
+│
 ├── .gitignore
 ├── README.md
 └── requirements.txt
@@ -83,7 +92,34 @@ Ukupno          70.000
 
 Test skup se čuva odvojeno i koristiće se za završnu evaluaciju modela, nakon završetka treniranja i podešavanja hiperparametara.
 
-6. Status projekta
+6. MLflow praćenje eksperimenata i početni rezultati
 
-Završena je početna analiza Fashion MNIST skupa podataka i implementirana je Python skripta za njihovu pripremu i obradu. Podaci su učitani, normalizovani i podeljeni na trening, validacioni i test skup.
-Trenutna faza projekta obuhvata razvoj konvolucione neuronske mreže (CNN), nakon čega će uslediti treniranje, optimizacija hiperparametara, eksperimenti i evaluacija različitih konfiguracija modela.
+Za praćenje eksperimenata korišćen je MLflow. Implementirano je automatsko beleženje parametara modela, metrika tokom treniranja i rezultata validacije.
+
+Prvi eksperiment, pod nazivom `CNN_Baseline`, koristio je:
+- Arhitekturu: FashionCNN
+- Optimizator: Adam
+- Learning rate: 0.001
+- Broj epoha: 10
+- Batch size: 64
+- Funkciju gubitka: CrossEntropyLoss
+
+Tokom početnog treniranja ostvarena je najbolja validaciona tačnost od **92,07%**, u devetoj epohi.
+
+MLflow automatski beleži parametre, metrike i artefakte svakog pokrenutog eksperimenta, čime omogućava pregled i poređenje rezultata različitih konfiguracija modela:
+- `training_history.csv` – istorija treniranja i validacije.
+- `learning_curves.png` – grafikoni promene loss i accuracy vrednosti.
+- `best_model.pth` – sačuvani najbolji model.
+
+Ovi rezultati predstavljaju početnu osnovu za dalje eksperimente i poređenje različitih konfiguracija CNN modela.
+
+7. Trenutni status projekta
+
+- Analiza i vizuelizacija Fashion MNIST skupa podataka – završeno.
+- Priprema i normalizacija podataka – završeno.
+- Implementacija početne CNN arhitekture – završeno.
+- Početno treniranje modela – završeno.
+- Integracija MLflow praćenja eksperimenata – završeno.
+- Cross-validation i optimizacija hiperparametara – u planu.
+- Poređenje najmanje pet konfiguracija modela – u planu.
+- Konačna evaluacija na test skupu – u planu.
