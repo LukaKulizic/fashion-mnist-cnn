@@ -49,15 +49,41 @@ fashion-mnist-cnn/
 └── requirements.txt
 
 
-5. Dosadašnji rad
+5. Analiza i priprema podataka
 
-- Preuzimanje i učitavanje Fashion MNIST skupa podataka.
-- Analiza strukture i dimenzija podataka.
-- Provera nedostajućih i dupliranih vrednosti.
-- Analiza raspodele kategorija.
-- Vizuelni prikaz pojedinačnih i prosečnih slika.
-- Analiza vrednosti piksela i korelacije između karakteristika slika.
+5.1. Analiza podataka
+
+U početnoj fazi projekta izvršena je analiza Fashion MNIST skupa podataka u Jupyter Notebook okruženju. Analiza je obuhvatila:
+- Učitavanje i pregled strukture podataka.
+- Proveru nedostajućih i dupliranih vrednosti.
+- Analizu raspodele slika po kategorijama.
+- Vizuelni prikaz primera slika iz svih deset kategorija.
+- Prikaz prosečnih slika za svaku kategoriju.
+- Analizu vrednosti piksela (minimum, maksimum, prosek i standardna devijacija).
+- Analizu korelacije između osnovnih karakteristika slika.
+
+5.2. Priprema podataka
+
+Za pripremu podataka napravljen je poseban Python modul src/data_preprocessing.py, koji omogućava ponovljivu obradu podataka.
+Postupak pripreme obuhvata:
+- Učitavanje trening i test podataka iz CSV fajlova.
+- Normalizaciju vrednosti piksela sa opsega 0–255 na opseg 0–1.
+- Podelu početnog trening skupa na trening i validacioni skup, u odnosu 80:20.
+- Korišćenje stratifikovane podele kako bi zastupljenost svih deset kategorija ostala očuvana.
+- Promenu dimenzija slika u format 1 × 28 × 28, prilagođen CNN arhitekturi.
+- Konverziju podataka u PyTorch tenzore.
+- Kreiranje DataLoader objekata za učitavanje podataka tokom treniranja.
+
+Nakon podele, skupovi sadrže:
+Skup            Broj primera
+Trening         48.000
+Validacioni     12.000
+Test            10.000
+Ukupno          70.000
+
+Test skup se čuva odvojeno i koristiće se za završnu evaluaciju modela, nakon završetka treniranja i podešavanja hiperparametara.
 
 6. Status projekta
 
-Projekat je trenutno u fazi pripreme podataka i razvoja CNN modela. Rezultati eksperimenata i konačna evaluacija biće dodati nakon završetka treniranja i testiranja modela.
+Završena je početna analiza Fashion MNIST skupa podataka i implementirana je Python skripta za njihovu pripremu i obradu. Podaci su učitani, normalizovani i podeljeni na trening, validacioni i test skup.
+Trenutna faza projekta obuhvata razvoj konvolucione neuronske mreže (CNN), nakon čega će uslediti treniranje, optimizacija hiperparametara, eksperimenti i evaluacija različitih konfiguracija modela.
