@@ -23,7 +23,7 @@ VALIDATION_SIZE = 0.2
 
 
 def load_data():
-    """Učitava trening i test podatke iz CSV fajlova."""
+    """Učitava ceo trening i test skup iz CSV fajlova."""
 
     train_data = pd.read_csv(TRAIN_PATH)
     test_data = pd.read_csv(TEST_PATH)
@@ -37,16 +37,70 @@ def load_data():
     return X_train, y_train, X_test, y_test
 
 
+def prepare_images(X):
+    """Normalizuje slike i menja njihove dimenzije za CNN."""
+
+    X = X / 255.0
+    X = X.reshape(-1, 1, 28, 28)
+
+    return torch.tensor(X, dtype=torch.float32)
+
+
+def create_data_loader(X, y, shuffle=False):
+    """Kreira DataLoader za prosleđeni skup podataka."""
+
+    images_tensor = prepare_images(X)
+    labels_tensor = torch.tensor(y, dtype=torch.long)
+
+    dataset = TensorDataset(images_tensor, labels_tensor)
+
+    generator = torch.Generator()
+    generator.manual_seed(RANDOM_STATE)
+
+    return DataLoader(
+        dataset,
+        batch_size=BATCH_SIZE,
+        shuffle=shuffle,
+        generator=generator if shuffle else None
+    )
+
+
+def prepare_fold_data(X_train, y_train, X_val, y_val):
+    """Priprema trening i validacione podatke za jedan fold."""
+
+    train_loader = create_data_loader(
+        X_train,
+        y_train,
+        shuffle=True
+    )
+
+    val_loader = create_data_loader(
+        X_val,
+        y_val,
+        shuffle=False
+    )
+
+    return train_loader, val_loader
+
+
+def prepare_test_loader(X_test, y_test):
+    """Priprema odvojenog test skupa."""
+
+    return create_data_loader(
+        X_test,
+        y_test,
+        shuffle=False
+    )
+
+
 def prepare_data():
-    """Normalizuje podatke, deli trening skup i priprema PyTorch DataLoader objekte."""
+    """
+    Priprema početnu stratifikovanu podelu 80:20.
+    Zadržana je zbog kompatibilnosti sa početnim trening skriptom.
+    """
 
     X_train, y_train, X_test, y_test = load_data()
 
-    # Normalizacija vrednosti piksela sa 0-255 na 0-1
-    X_train = X_train / 255.0
-    X_test = X_test / 255.0
-
-    # Podela trening skupa na trening i validacioni skup
     X_train, X_val, y_train, y_val = train_test_split(
         X_train,
         y_train,
@@ -55,43 +109,14 @@ def prepare_data():
         stratify=y_train
     )
 
-    # Promena dimenzija: 784 -> 1 x 28 x 28
-    X_train = X_train.reshape(-1, 1, 28, 28)
-    X_val = X_val.reshape(-1, 1, 28, 28)
-    X_test = X_test.reshape(-1, 1, 28, 28)
-
-    # Pretvaranje podataka u PyTorch tenzore
-    X_train_tensor = torch.tensor(X_train, dtype=torch.float32)
-    X_val_tensor = torch.tensor(X_val, dtype=torch.float32)
-    X_test_tensor = torch.tensor(X_test, dtype=torch.float32)
-
-    y_train_tensor = torch.tensor(y_train, dtype=torch.long)
-    y_val_tensor = torch.tensor(y_val, dtype=torch.long)
-    y_test_tensor = torch.tensor(y_test, dtype=torch.long)
-
-    # Kreiranje skupova podataka
-    train_dataset = TensorDataset(X_train_tensor, y_train_tensor)
-    val_dataset = TensorDataset(X_val_tensor, y_val_tensor)
-    test_dataset = TensorDataset(X_test_tensor, y_test_tensor)
-
-    # Kreiranje DataLoader objekata
-    train_loader = DataLoader(
-        train_dataset,
-        batch_size=BATCH_SIZE,
-        shuffle=True
+    train_loader, val_loader = prepare_fold_data(
+        X_train,
+        y_train,
+        X_val,
+        y_val
     )
 
-    val_loader = DataLoader(
-        val_dataset,
-        batch_size=BATCH_SIZE,
-        shuffle=False
-    )
-
-    test_loader = DataLoader(
-        test_dataset,
-        batch_size=BATCH_SIZE,
-        shuffle=False
-    )
+    test_loader = prepare_test_loader(X_test, y_test)
 
     return train_loader, val_loader, test_loader
 
