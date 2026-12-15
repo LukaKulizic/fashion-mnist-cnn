@@ -1,0 +1,2 @@
+memory_before_mb,peak_memory_mb,inference_time_seconds,test_accuracy_percent
+800.97,814.77,2.438,92.71

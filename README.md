@@ -1,4 +1,4 @@
-CNN Clothes Classification – Fashion MNIST
+# CNN Clothes Classification – Fashion MNIST
 
 1. Opis projekta
 
@@ -34,6 +34,7 @@ Izvor podataka: [Fashion MNIST – Kaggle](https://www.kaggle.com/datasets/zalan
 - Scikit-learn
 - Jupyter Notebook
 - MLflow
+- psutil
 - Git i GitHub
 
 4. Struktura projekta
@@ -55,6 +56,7 @@ fashion-mnist-cnn/
 │   ├── final_training_history.csv
 │   ├── learning_curves.png
 │   ├── precision_recall_curves.png
+│   ├── resource_metrics.csv
 │   ├── roc_curves.png
 │   └── training_history.csv
 ├── src/
@@ -62,6 +64,7 @@ fashion-mnist-cnn/
 │   ├── data_preprocessing.py
 │   ├── final_evaluation.py
 │   ├── model.py
+│   ├── resource_monitor.py
 │   ├── roc_pr_curves.py
 │   └── train.py
 ├── .gitignore
@@ -286,7 +289,7 @@ Grafikoni su sačuvani u:
 - `results/roc_curves.png` – ROC krive za svih deset kategorija.
 - `results/precision_recall_curves.png` – Precision-Recall krive za svih deset kategorija.
 
-Evaluacija je implementirana u posebnoj skripti `src/roc_pr_curves.py`, a rezultati su evidentirani u MLflow-u pod eksperimentom `CNN_Large_FC_ROC_PR`.
+Evaluacija je implementirana u posebnoj skripti `src/roc_pr_curves.py`, a rezultati su evidentirani u posebnom MLflow run-u `CNN_Large_FC_ROC_PR` u okviru eksperimenta `Fashion-MNIST-CNN`.
 
 8.5. MLflow završni eksperiment
 
@@ -294,7 +297,7 @@ Završni eksperiment evidentiran je u MLflow-u pod nazivom `CNN_Large_FC_Final`.
 
 Sačuvani su parametri, metrike treniranja i testiranja, istorija treniranja, klasifikacioni izveštaj, matrica konfuzije i model.
 
-Dodatni ROC i Precision-Recall rezultati evidentirani su u posebnom MLflow eksperimentu.
+Dodatni ROC i Precision-Recall rezultati evidentirani su u posebnom MLflow run-u u okviru istog eksperimenta.
 
 8.6. Hardverski resursi i okruženje
 
@@ -310,6 +313,24 @@ Projekat je razvijan i treniran u sledećem okruženju:
 Treniranje završnog modela trajalo je 3,85 minuta, dok je evaluacija na test skupu trajala 1,74 sekunde.
 
 Veličina sačuvanog modela iznosi 3,15 MB, uz ukupno 824.458 parametara.
+
+8.7. Merenje potrošnje memorije
+
+Za dodatnu procenu upotrebljenih resursa izvršeno je merenje zauzeća RAM memorije tokom inferencije, korišćenjem biblioteke `psutil`.
+
+Rezultati merenja:
+
+- Početna zauzetost RAM-a: 800,97 MB
+- Maksimalna zabeležena zauzetost RAM-a: 814,77 MB
+- Razlika u zauzeću memorije tokom merenja: 13,80 MB
+- Vreme inferencije: 2,438 sekundi
+- Test accuracy: 92,71%
+
+Merenje predstavlja ukupnu zauzetost memorije Python procesa, uključujući učitani model i podatke, a ne isključivo memoriju neuronske mreže.
+
+Vreme inferencije dobijeno ovom skriptom razlikuje se od vremena testiranja navedenog u završnoj evaluaciji zbog zasebnog merenja i uslova izvršavanja.
+
+Rezultati su sačuvani u `results/resource_metrics.csv`, dok je skripta za merenje resursa implementirana u `src/resource_monitor.py`.
 
 9. Pokretanje projekta
 
@@ -380,7 +401,15 @@ Nakon završnog treniranja, ROC i Precision-Recall evaluacija pokreće se komand
 
 Ova skripta koristi već sačuvani završni model i ne zahteva ponovno treniranje.
 
-9.10. Pokretanje MLflow interfejsa
+9.10. Merenje upotrebljenih resursa
+
+Nakon završnog treniranja i čuvanja modela, merenje potrošnje RAM memorije i vremena inferencije pokreće se komandom:
+
+`python src/resource_monitor.py`
+
+Rezultati merenja automatski se čuvaju u `results/resource_metrics.csv`.
+
+9.11. Pokretanje MLflow interfejsa
 
 MLflow interfejs pokreće se komandom:
 
@@ -403,5 +432,6 @@ Nakon pokretanja, rezultati eksperimenata mogu se pregledati u internet pregleda
 - Završno treniranje na kompletnom trening skupu – završeno.
 - Konačna evaluacija na test skupu – završeno.
 - ROC i Precision-Recall evaluacija – završeno.
+- Merenje upotrebljenih resursa – završeno.
 - Evidentiranje rezultata u MLflow-u – završeno.
 - Dokumentacija i Git verzionisanje projekta – završeno.
