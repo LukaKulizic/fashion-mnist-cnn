@@ -54,17 +54,22 @@ fashion-mnist-cnn/
 │   ├── final_metrics.csv
 │   ├── final_training_history.csv
 │   ├── learning_curves.png
+│   ├── precision_recall_curves.png
+│   ├── roc_curves.png
 │   └── training_history.csv
 ├── src/
 │   ├── cross_validation.py
 │   ├── data_preprocessing.py
 │   ├── final_evaluation.py
 │   ├── model.py
+│   ├── roc_pr_curves.py
 │   └── train.py
 ├── .gitignore
 ├── README.md
 └── requirements.txt
 ```
+
+Napomena: Trenirani modeli, sirovi podaci i MLflow lokalna baza nisu deo Git repozitorijuma jer su obuhvaćeni pravilima u `.gitignore`.
 
 5. Analiza i priprema podataka
 
@@ -118,7 +123,7 @@ Prvi eksperiment, pod nazivom `CNN_Baseline`, koristio je sledeće parametre:
 - Batch size: 64
 - Funkcija gubitka: CrossEntropyLoss
 
-Tokom početnog treniranja ostvarena je najbolja validaciona tačnost od **92,07%**, u devetoj epohi.
+Tokom početnog treniranja ostvarena je najbolja validaciona tačnost od 92,07%, u devetoj epohi.
 
 MLflow beleži parametre, metrike i artefakte eksperimenata, čime omogućava pregled i poređenje rezultata različitih konfiguracija modela.
 
@@ -130,31 +135,36 @@ Testirano je pet različitih konfiguracija modela.
 
 7.1. Testirane konfiguracije
 
-    CNN_Baseline
+CNN_Baseline
+
 - Konvolucioni kanali: 32, 64
 - Broj potpuno povezanih jedinica: 128
 - Dropout: 0.25
 - Learning rate: 0.001
 
-    CNN_Small
+CNN_Small
+
 - Konvolucioni kanali: 16, 32
 - Broj potpuno povezanih jedinica: 64
 - Dropout: 0.25
 - Learning rate: 0.001
 
-    CNN_Large_FC
+CNN_Large_FC
+
 - Konvolucioni kanali: 32, 64
 - Broj potpuno povezanih jedinica: 256
 - Dropout: 0.25
 - Learning rate: 0.001
 
-    CNN_Deep
+CNN_Deep
+
 - Konvolucioni kanali: 32, 64, 128
 - Broj potpuno povezanih jedinica: 128
 - Dropout: 0.30
 - Learning rate: 0.001
 
-    CNN_High_Dropout
+CNN_High_Dropout
+
 - Konvolucioni kanali: 32, 64
 - Broj potpuno povezanih jedinica: 128
 - Dropout: 0.50
@@ -166,34 +176,39 @@ Svaka konfiguracija trenirana je tokom 10 epoha na svakom od tri fold-a. Za sve 
 
 Rezultati predstavljaju srednju vrednost najboljih validacionih tačnosti ostvarenih na tri fold-a.
 
-    CNN_Baseline
+CNN_Baseline
+
 - Srednja tačnost: 91,67%
 - Standardna devijacija: 0,10%
 - Srednji validacioni loss: 0,2322
 
-    CNN_Small
+CNN_Small
+
 - Srednja tačnost: 90,51%
 - Standardna devijacija: 0,22%
 - Srednji validacioni loss: 0,2633
 
-    CNN_Large_FC
+CNN_Large_FC
+
 - Srednja tačnost: 92,15%
 - Standardna devijacija: 0,23%
 - Srednji validacioni loss: 0,2249
 
-    CNN_Deep
+CNN_Deep
+
 - Srednja tačnost: 91,61%
 - Standardna devijacija: 0,17%
 - Srednji validacioni loss: 0,2334
 
-    CNN_High_Dropout
+CNN_High_Dropout
+
 - Srednja tačnost: 90,57%
 - Standardna devijacija: 0,13%
 - Srednji validacioni loss: 0,2609
 
 7.3. Izbor najbolje konfiguracije
 
-Konfiguracija `CNN_Large_FC` ostvarila je najbolju srednju validacionu tačnost od **92,15%**, kao i najnižu srednju validacionu vrednost funkcije gubitka.
+Konfiguracija `CNN_Large_FC` ostvarila je najbolju srednju validacionu tačnost od 92,15%, kao i najnižu srednju validacionu vrednost funkcije gubitka.
 
 Zbog toga je izabrana za završno treniranje i evaluaciju.
 
@@ -221,7 +236,7 @@ Konačna evaluacija izvršena je na odvojenom test skupu od 10.000 slika.
 
 8.2. Konačni rezultati
 
-ezultati na test skupu:
+Rezultati na test skupu:
 
 - Test accuracy: 92,71%
 - Test loss: 0,2012
@@ -253,13 +268,129 @@ Detaljni rezultati za svaku kategoriju sačuvani su u `results/classification_re
 
 Matrica konfuzije dostupna je u `results/confusion_matrix.png`, dok su grafikoni završnog treniranja sačuvani u `results/final_learning_curves.png`.
 
-8.4. MLflow završni eksperiment
+8.4. ROC i Precision-Recall evaluacija
+
+Za dodatnu procenu performansi završnog modela izračunate su ROC i Precision-Recall krive za svih deset kategorija.
+
+Korišćena je One-vs-Rest metoda, pri kojoj se svaka kategorija posmatra kao posebna binarna klasifikacija u odnosu na ostale kategorije.
+
+Ostvareni rezultati:
+
+- Macro ROC-AUC: 0,9962
+- Macro Average Precision: 0,9730
+
+Rezultati ukazuju na veoma dobru sposobnost modela da razlikuje različite kategorije odeće i obuće.
+
+Grafikoni su sačuvani u:
+
+- `results/roc_curves.png` – ROC krive za svih deset kategorija.
+- `results/precision_recall_curves.png` – Precision-Recall krive za svih deset kategorija.
+
+Evaluacija je implementirana u posebnoj skripti `src/roc_pr_curves.py`, a rezultati su evidentirani u MLflow-u pod eksperimentom `CNN_Large_FC_ROC_PR`.
+
+8.5. MLflow završni eksperiment
 
 Završni eksperiment evidentiran je u MLflow-u pod nazivom `CNN_Large_FC_Final`.
 
 Sačuvani su parametri, metrike treniranja i testiranja, istorija treniranja, klasifikacioni izveštaj, matrica konfuzije i model.
 
-9. Status projekta
+Dodatni ROC i Precision-Recall rezultati evidentirani su u posebnom MLflow eksperimentu.
+
+8.6. Hardverski resursi i okruženje
+
+Projekat je razvijan i treniran u sledećem okruženju:
+
+- Procesor: AMD Ryzen 3 4100 4-Core Processor
+- RAM memorija: 15,89 GB
+- Python: 3.12
+- PyTorch: 2.15.0+cpu
+- Uređaj za treniranje: CPU
+- CUDA: nije dostupna u korišćenom PyTorch okruženju
+
+Treniranje završnog modela trajalo je 3,85 minuta, dok je evaluacija na test skupu trajala 1,74 sekunde.
+
+Veličina sačuvanog modela iznosi 3,15 MB, uz ukupno 824.458 parametara.
+
+9. Pokretanje projekta
+
+9.1. Preuzimanje repozitorijuma
+
+Repozitorijum se preuzima komandom:
+
+`git clone https://github.com/LukaKulizic/fashion-mnist-cnn.git`
+
+Nakon preuzimanja potrebno je ući u glavni folder projekta:
+
+`cd fashion-mnist-cnn`
+
+9.2. Kreiranje virtuelnog okruženja
+
+Virtuelno okruženje kreira se komandom:
+
+`python -m venv .venv`
+
+Aktivacija virtuelnog okruženja u Windows PowerShell-u:
+
+`.venv\Scripts\Activate.ps1`
+
+9.3. Instalacija zavisnosti
+
+Sve potrebne biblioteke instaliraju se pomoću fajla `requirements.txt`:
+
+`pip install -r requirements.txt`
+
+9.4. Priprema podataka
+
+Potrebno je preuzeti Fashion MNIST skup podataka sa Kaggle-a i smestiti CSV fajlove u folder `data/raw/`.
+
+Potrebni su fajlovi:
+
+- `fashion-mnist_train.csv`
+- `fashion-mnist_test.csv`
+
+9.5. Pokretanje analize podataka
+
+Notebook za analizu podataka pokreće se komandom:
+
+`jupyter notebook notebooks/01_data_exploration.ipynb`
+
+9.6. Pokretanje početnog treniranja
+
+Početno treniranje CNN modela i MLflow praćenje pokreću se komandom:
+
+`python src/train.py`
+
+9.7. Pokretanje cross-validation eksperimenata
+
+Poređenje pet različitih konfiguracija modela pomoću Stratified 3-Fold Cross-Validation metode pokreće se komandom:
+
+`python src/cross_validation.py`
+
+9.8. Pokretanje završne evaluacije
+
+Završno treniranje izabrane konfiguracije i evaluacija na test skupu pokreću se komandom:
+
+`python src/final_evaluation.py`
+
+9.9. Pokretanje ROC i Precision-Recall evaluacije
+
+Nakon završnog treniranja, ROC i Precision-Recall evaluacija pokreće se komandom:
+
+`python src/roc_pr_curves.py`
+
+Ova skripta koristi već sačuvani završni model i ne zahteva ponovno treniranje.
+
+9.10. Pokretanje MLflow interfejsa
+
+MLflow interfejs pokreće se komandom:
+
+`mlflow ui`
+
+Nakon pokretanja, rezultati eksperimenata mogu se pregledati u internet pregledaču na adresi:
+
+`http://127.0.0.1:5000`
+
+10. Status projekta
 
 - Analiza i vizuelizacija Fashion MNIST skupa podataka – završeno.
 - Priprema i normalizacija podataka – završeno.
@@ -271,4 +402,6 @@ Sačuvani su parametri, metrike treniranja i testiranja, istorija treniranja, kl
 - Izbor najbolje konfiguracije – završeno.
 - Završno treniranje na kompletnom trening skupu – završeno.
 - Konačna evaluacija na test skupu – završeno.
-- Čuvanje rezultata i dokumentacija projekta – završeno.
+- ROC i Precision-Recall evaluacija – završeno.
+- Evidentiranje rezultata u MLflow-u – završeno.
+- Dokumentacija i Git verzionisanje projekta – završeno.
