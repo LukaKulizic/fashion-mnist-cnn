@@ -4,18 +4,22 @@ CNN Clothes Classification – Fashion MNIST
 
 Cilj ovog projekta je razvoj konvolucione neuronske mreže (CNN) za automatsku klasifikaciju slika odeće korišćenjem Fashion MNIST skupa podataka.
 
-Model će na osnovu ulazne slike dimenzija 28 × 28 piksela prepoznavati kojoj od deset kategorija odeće pripada prikazani predmet.
+Model na osnovu ulazne slike dimenzija 28 × 28 piksela prepoznaje kojoj od deset kategorija odeće i obuće pripada prikazani predmet.
 
 Projekat obuhvata analizu i pripremu podataka, razvoj i treniranje CNN modela, optimizaciju hiperparametara, evaluaciju rezultata i poređenje različitih konfiguracija modela.
 
 2. Skup podataka
 
-Korišćen je Fashion MNIST skup podataka, koji sadrži 70.000 sivih slika odeće i obuće:
+Korišćen je Fashion MNIST skup podataka, koji sadrži 70.000 sivih slika odeće i obuće.
 
-- 60.000 slika za treniranje.
-- 10.000 slika za testiranje.
-- 10 različitih kategorija.
-- Dimenzije svake slike: 28 × 28 piksela.
+Osnovne karakteristike skupa:
+
+- Ukupan broj slika: 70.000
+- Trening skup: 60.000 slika
+- Test skup: 10.000 slika
+- Broj kategorija: 10
+- Dimenzije slike: 28 × 28 piksela
+- Format: slike u nijansama sive boje
 
 Izvor podataka: [Fashion MNIST – Kaggle](https://www.kaggle.com/datasets/zalando-research/fashionmnist)
 
@@ -42,10 +46,19 @@ fashion-mnist-cnn/
 ├── notebooks/
 │   └── 01_data_exploration.ipynb
 ├── results/
-│   ├── training_history.csv
-│   └── learning_curves.png
+│   ├── classification_report.csv
+│   ├── confusion_matrix.png
+│   ├── cv_comparison.png
+│   ├── cv_results.csv
+│   ├── final_learning_curves.png
+│   ├── final_metrics.csv
+│   ├── final_training_history.csv
+│   ├── learning_curves.png
+│   └── training_history.csv
 ├── src/
+│   ├── cross_validation.py
 │   ├── data_preprocessing.py
+│   ├── final_evaluation.py
 │   ├── model.py
 │   └── train.py
 ├── .gitignore
@@ -53,12 +66,14 @@ fashion-mnist-cnn/
 └── requirements.txt
 ```
 
-
 5. Analiza i priprema podataka
 
 5.1. Analiza podataka
 
-U početnoj fazi projekta izvršena je analiza Fashion MNIST skupa podataka u Jupyter Notebook okruženju. Analiza je obuhvatila:
+U početnoj fazi projekta izvršena je analiza Fashion MNIST skupa podataka u Jupyter Notebook okruženju.
+
+Analiza je obuhvatila:
+
 - Učitavanje i pregled strukture podataka.
 - Proveru nedostajućih i dupliranih vrednosti.
 - Analizu raspodele slika po kategorijama.
@@ -69,53 +84,191 @@ U početnoj fazi projekta izvršena je analiza Fashion MNIST skupa podataka u Ju
 
 5.2. Priprema podataka
 
-Za pripremu podataka napravljen je poseban Python modul src/data_preprocessing.py, koji omogućava ponovljivu obradu podataka.
+Za pripremu podataka napravljen je poseban Python modul `src/data_preprocessing.py`, koji omogućava ponovljivu obradu podataka.
+
 Postupak pripreme obuhvata:
+
 - Učitavanje trening i test podataka iz CSV fajlova.
 - Normalizaciju vrednosti piksela sa opsega 0–255 na opseg 0–1.
-- Podelu početnog trening skupa na trening i validacioni skup, u odnosu 80:20.
-- Korišćenje stratifikovane podele kako bi zastupljenost svih deset kategorija ostala očuvana.
+- Stratifikovanu podelu trening skupa na trening i validacioni skup u odnosu 80:20.
 - Promenu dimenzija slika u format 1 × 28 × 28, prilagođen CNN arhitekturi.
 - Konverziju podataka u PyTorch tenzore.
 - Kreiranje DataLoader objekata za učitavanje podataka tokom treniranja.
 
-Nakon podele, skupovi sadrže:
-Skup            Broj primera
-Trening         48.000
-Validacioni     12.000
-Test            10.000
-Ukupno          70.000
+Nakon početne podele, skupovi sadrže:
 
-Test skup se čuva odvojeno i koristiće se za završnu evaluaciju modela, nakon završetka treniranja i podešavanja hiperparametara.
+- Trening skup: 48.000 primera
+- Validacioni skup: 12.000 primera
+- Test skup: 10.000 primera
+
+Test skup je sačuvan odvojeno i nije korišćen tokom izbora konfiguracije modela.
+
+Za cross-validation eksperimente korišćen je kompletan trening skup od 60.000 primera.
 
 6. MLflow praćenje eksperimenata i početni rezultati
 
 Za praćenje eksperimenata korišćen je MLflow. Implementirano je automatsko beleženje parametara modela, metrika tokom treniranja i rezultata validacije.
 
-Prvi eksperiment, pod nazivom `CNN_Baseline`, koristio je:
-- Arhitekturu: FashionCNN
+Prvi eksperiment, pod nazivom `CNN_Baseline`, koristio je sledeće parametre:
+
+- Arhitektura: FashionCNN
 - Optimizator: Adam
 - Learning rate: 0.001
 - Broj epoha: 10
 - Batch size: 64
-- Funkciju gubitka: CrossEntropyLoss
+- Funkcija gubitka: CrossEntropyLoss
 
 Tokom početnog treniranja ostvarena je najbolja validaciona tačnost od **92,07%**, u devetoj epohi.
 
-MLflow automatski beleži parametre, metrike i artefakte svakog pokrenutog eksperimenta, čime omogućava pregled i poređenje rezultata različitih konfiguracija modela:
-- `training_history.csv` – istorija treniranja i validacije.
-- `learning_curves.png` – grafikoni promene loss i accuracy vrednosti.
-- `best_model.pth` – sačuvani najbolji model.
+MLflow beleži parametre, metrike i artefakte eksperimenata, čime omogućava pregled i poređenje rezultata različitih konfiguracija modela.
 
-Ovi rezultati predstavljaju početnu osnovu za dalje eksperimente i poređenje različitih konfiguracija CNN modela.
+7. Cross-validation i poređenje modela
 
-7. Trenutni status projekta
+Za poređenje različitih CNN konfiguracija primenjena je metoda Stratified 3-Fold Cross-Validation, uz fiksno seme slučajnosti (`random_state=42`).
+
+Testirano je pet različitih konfiguracija modela.
+
+7.1. Testirane konfiguracije
+
+    CNN_Baseline
+- Konvolucioni kanali: 32, 64
+- Broj potpuno povezanih jedinica: 128
+- Dropout: 0.25
+- Learning rate: 0.001
+
+    CNN_Small
+- Konvolucioni kanali: 16, 32
+- Broj potpuno povezanih jedinica: 64
+- Dropout: 0.25
+- Learning rate: 0.001
+
+    CNN_Large_FC
+- Konvolucioni kanali: 32, 64
+- Broj potpuno povezanih jedinica: 256
+- Dropout: 0.25
+- Learning rate: 0.001
+
+    CNN_Deep
+- Konvolucioni kanali: 32, 64, 128
+- Broj potpuno povezanih jedinica: 128
+- Dropout: 0.30
+- Learning rate: 0.001
+
+    CNN_High_Dropout
+- Konvolucioni kanali: 32, 64
+- Broj potpuno povezanih jedinica: 128
+- Dropout: 0.50
+- Learning rate: 0.0005
+
+Svaka konfiguracija trenirana je tokom 10 epoha na svakom od tri fold-a. Za sve konfiguracije korišćene su iste podele podataka radi objektivnijeg poređenja.
+
+7.2. Rezultati cross-validation eksperimenta
+
+Rezultati predstavljaju srednju vrednost najboljih validacionih tačnosti ostvarenih na tri fold-a.
+
+    CNN_Baseline
+- Srednja tačnost: 91,67%
+- Standardna devijacija: 0,10%
+- Srednji validacioni loss: 0,2322
+
+    CNN_Small
+- Srednja tačnost: 90,51%
+- Standardna devijacija: 0,22%
+- Srednji validacioni loss: 0,2633
+
+    CNN_Large_FC
+- Srednja tačnost: 92,15%
+- Standardna devijacija: 0,23%
+- Srednji validacioni loss: 0,2249
+
+    CNN_Deep
+- Srednja tačnost: 91,61%
+- Standardna devijacija: 0,17%
+- Srednji validacioni loss: 0,2334
+
+    CNN_High_Dropout
+- Srednja tačnost: 90,57%
+- Standardna devijacija: 0,13%
+- Srednji validacioni loss: 0,2609
+
+7.3. Izbor najbolje konfiguracije
+
+Konfiguracija `CNN_Large_FC` ostvarila je najbolju srednju validacionu tačnost od **92,15%**, kao i najnižu srednju validacionu vrednost funkcije gubitka.
+
+Zbog toga je izabrana za završno treniranje i evaluaciju.
+
+Rezultati poređenja sačuvani su u:
+
+- `results/cv_results.csv` – rezultati svih konfiguracija i fold-ova.
+- `results/cv_comparison.png` – grafičko poređenje konfiguracija.
+
+8. Konačna evaluacija modela
+
+Nakon izbora najbolje konfiguracije, model `CNN_Large_FC` ponovo je treniran na kompletnom trening skupu od 60.000 slika, tokom 10 epoha.
+
+Konačna evaluacija izvršena je na odvojenom test skupu od 10.000 slika.
+
+8.1. Parametri završnog modela
+
+- Konvolucioni kanali: 32 i 64
+- Broj potpuno povezanih jedinica: 256
+- Dropout: 0.25
+- Optimizator: Adam
+- Learning rate: 0.001
+- Broj epoha: 10
+- Batch size: 64
+- Funkcija gubitka: CrossEntropyLoss
+
+8.2. Konačni rezultati
+
+ezultati na test skupu:
+
+- Test accuracy: 92,71%
+- Test loss: 0,2012
+- Macro precision: 0,9274
+- Macro recall: 0,9271
+- Macro F1-score: 0,9270
+
+Model je uspešno klasifikovao 9.271 od ukupno 10.000 test slika.
+
+Performanse modela:
+
+- Broj parametara: 824.458
+- Veličina modela: 3,15 MB
+- Vreme treniranja: 3,85 minuta
+- Vreme testiranja: 1,74 sekunde
+
+8.3. Rezultati po kategorijama
+
+Najbolji F1 rezultati ostvareni su za sledeće kategorije:
+
+- Trouser: 0,99
+- Bag: 0,99
+- Sandal: 0,98
+- Ankle boot: 0,97
+
+Najveće poteškoće model je imao pri klasifikaciji kategorije Shirt, za koju je ostvario F1-score od 0,79.
+
+Detaljni rezultati za svaku kategoriju sačuvani su u `results/classification_report.csv`.
+
+Matrica konfuzije dostupna je u `results/confusion_matrix.png`, dok su grafikoni završnog treniranja sačuvani u `results/final_learning_curves.png`.
+
+8.4. MLflow završni eksperiment
+
+Završni eksperiment evidentiran je u MLflow-u pod nazivom `CNN_Large_FC_Final`.
+
+Sačuvani su parametri, metrike treniranja i testiranja, istorija treniranja, klasifikacioni izveštaj, matrica konfuzije i model.
+
+9. Status projekta
 
 - Analiza i vizuelizacija Fashion MNIST skupa podataka – završeno.
 - Priprema i normalizacija podataka – završeno.
-- Implementacija početne CNN arhitekture – završeno.
+- Implementacija CNN arhitekture – završeno.
 - Početno treniranje modela – završeno.
 - Integracija MLflow praćenja eksperimenata – završeno.
-- Cross-validation i optimizacija hiperparametara – u planu.
-- Poređenje najmanje pet konfiguracija modela – u planu.
-- Konačna evaluacija na test skupu – u planu.
+- Implementacija Stratified 3-Fold Cross-Validation metode – završeno.
+- Poređenje pet različitih konfiguracija modela – završeno.
+- Izbor najbolje konfiguracije – završeno.
+- Završno treniranje na kompletnom trening skupu – završeno.
+- Konačna evaluacija na test skupu – završeno.
+- Čuvanje rezultata i dokumentacija projekta – završeno.
