@@ -1,0 +1,2 @@
+configuration,test_loss,test_accuracy,precision_macro,recall_macro,f1_macro,training_time_seconds,test_time_seconds,total_parameters,model_size_mb
+CNN_Large_FC,0.2012347414970398,0.9271,0.9274040085389885,0.9270999999999999,0.9269950990183198,230.84047150611877,1.7394211292266846,824458,3.148747444152832

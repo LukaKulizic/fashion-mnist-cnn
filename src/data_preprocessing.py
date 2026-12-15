@@ -83,6 +83,16 @@ def prepare_fold_data(X_train, y_train, X_val, y_val):
     return train_loader, val_loader
 
 
+def prepare_full_train_loader(X_train, y_train):
+    """Priprema kompletan trening skup za završno treniranje modela."""
+
+    return create_data_loader(
+        X_train,
+        y_train,
+        shuffle=True
+    )
+
+
 def prepare_test_loader(X_test, y_test):
     """Priprema odvojenog test skupa."""
 
