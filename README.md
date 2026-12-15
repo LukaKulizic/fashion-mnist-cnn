@@ -54,7 +54,11 @@ fashion-mnist-cnn/
 │   ├── final_learning_curves.png
 │   ├── final_metrics.csv
 │   ├── final_training_history.csv
+│   ├── hyperparameter_search_comparison.png
+│   ├── hyperparameter_search_results.csv
 │   ├── learning_curves.png
+│   ├── mlflow_metrics_history.csv
+│   ├── mlflow_run_parameters.csv
 │   ├── precision_recall_curves.png
 │   ├── resource_metrics.csv
 │   ├── roc_curves.png
@@ -62,7 +66,9 @@ fashion-mnist-cnn/
 ├── src/
 │   ├── cross_validation.py
 │   ├── data_preprocessing.py
+│   ├── export_mlflow_logs.py
 │   ├── final_evaluation.py
+│   ├── hyperparameter_search.py
 │   ├── model.py
 │   ├── resource_monitor.py
 │   ├── roc_pr_curves.py
@@ -219,6 +225,33 @@ Rezultati poređenja sačuvani su u:
 
 - `results/cv_results.csv` – rezultati svih konfiguracija i fold-ova.
 - `results/cv_comparison.png` – grafičko poređenje konfiguracija.
+
+7.4. Optimizacija hiperparametara pomoću Random Search metode
+
+Pored poređenja različitih arhitektura modela, izvršena je i automatska optimizacija hiperparametara pomoću Random Search metode.
+
+Ispitivani hiperparametri obuhvatali su:
+- Broj potpuno povezanih jedinica: 128 i 256.
+- Dropout: 0.25 i 0.50.
+- Learning rate: 0.0005 i 0.001.
+
+Od ukupno osam mogućih kombinacija slučajnim izborom ispitane su tri kombinacije. Svaka je evaluirana pomoću Stratified 3-Fold Cross-Validation metode, uz 10 epoha treniranja po foldu.
+
+Ostvareni rezultati:
+
+- CNN_HPO_1: srednja tačnost 91,67%.
+- CNN_HPO_2: srednja tačnost 91,31%.
+- CNN_HPO_3: srednja tačnost 91,10%.
+
+Najbolji rezultat ostvarila je konfiguracija CNN_HPO_1, sa srednjom tačnošću od 91,67%.
+
+Ova konfiguracija nije nadmašila prethodno izabranu konfiguraciju CNN_Large_FC, koja je ostvarila 92,15% srednje validacione tačnosti.
+
+Rezultati optimizacije sačuvani su u:
+- `results/hyperparameter_search_results.csv`
+- `results/hyperparameter_search_comparison.png`
+
+Svi eksperimenti i njihovi parametri i metrike evidentirani su u MLflow-u.
 
 8. Konačna evaluacija modela
 
@@ -419,6 +452,28 @@ Nakon pokretanja, rezultati eksperimenata mogu se pregledati u internet pregleda
 
 `http://127.0.0.1:5000`
 
+9.12. Optimizacija hiperparametara
+
+Automatska optimizacija hiperparametara pomoću Random Search metode pokreće se komandom:
+
+`python src/hyperparameter_search.py`
+
+U okviru eksperimenta ispitane su tri kombinacije hiperparametara, uz Stratified 3-Fold Cross-Validation metodu i 10 epoha treniranja po foldu.
+
+Rezultati optimizacije čuvaju se u:
+- `results/hyperparameter_search_results.csv`
+- `results/hyperparameter_search_comparison.png`
+
+9.13. Izvoz MLflow rezultata
+
+Izvoz istorije metrika i hiperparametara iz MLflow eksperimenata u CSV format pokreće se komandom:
+
+`python src/export_mlflow_logs.py`
+
+Rezultati se čuvaju u:
+- `results/mlflow_metrics_history.csv` – istorija metrika po epohama i foldovima.
+- `results/mlflow_run_parameters.csv` – hiperparametri svih zabeleženih eksperimenata.
+
 10. Status projekta
 
 - Analiza i vizuelizacija Fashion MNIST skupa podataka – završeno.
@@ -435,3 +490,6 @@ Nakon pokretanja, rezultati eksperimenata mogu se pregledati u internet pregleda
 - Merenje upotrebljenih resursa – završeno.
 - Evidentiranje rezultata u MLflow-u – završeno.
 - Dokumentacija i Git verzionisanje projekta – završeno.
+- Implementacija Random Search optimizacije hiperparametara – završeno.
+- Poređenje tri kombinacije hiperparametara – završeno.
+- Izvoz istorije MLflow metrika i hiperparametara u CSV format – završeno.
