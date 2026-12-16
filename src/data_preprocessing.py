@@ -22,11 +22,72 @@ BATCH_SIZE = 64
 VALIDATION_SIZE = 0.2
 
 
+def validate_data(data, dataset_name):
+    """Proverava ispravnost učitanog Fashion MNIST skupa."""
+
+    if data.empty:
+        raise ValueError(f"{dataset_name}: skup podataka je prazan.")
+
+    if "label" not in data.columns:
+        raise ValueError(f"{dataset_name}: nedostaje kolona 'label'.")
+
+    pixel_columns = [column for column in data.columns if column != "label"]
+
+    if len(pixel_columns) != 784:
+        raise ValueError(
+            f"{dataset_name}: očekivano je 784 piksela, "
+            f"a pronađeno je {len(pixel_columns)}."
+        )
+
+    if data.isnull().values.any():
+        raise ValueError(f"{dataset_name}: pronađene su nedostajuće vrednosti.")
+
+    try:
+        pixels = data[pixel_columns].to_numpy(dtype=np.float64)
+        labels = data["label"].to_numpy(dtype=np.float64)
+    except (ValueError, TypeError):
+        raise ValueError(
+            f"{dataset_name}: podaci moraju sadržati numeričke vrednosti."
+        )
+
+    if not np.isfinite(pixels).all() or not np.isfinite(labels).all():
+        raise ValueError(f"{dataset_name}: pronađene su neispravne numeričke vrednosti.")
+
+    if pixels.min() < 0 or pixels.max() > 255:
+        raise ValueError(
+            f"{dataset_name}: vrednosti piksela moraju biti u opsegu 0–255."
+        )
+
+    if not np.equal(pixels, np.floor(pixels)).all():
+        raise ValueError(f"{dataset_name}: vrednosti piksela moraju biti celobrojne.")
+
+    if not np.equal(labels, np.floor(labels)).all():
+        raise ValueError(f"{dataset_name}: oznake klasa moraju biti celobrojne.")
+
+    if not np.isin(labels, np.arange(10)).all():
+        raise ValueError(f"{dataset_name}: oznake klasa moraju biti u opsegu 0–9.")
+
+
 def load_data():
-    """Učitava ceo trening i test skup iz CSV fajlova."""
+    """Učitava i proverava ceo trening i test skup iz CSV fajlova."""
+
+    if not TRAIN_PATH.exists():
+        raise FileNotFoundError(f"Nije pronađen trening skup: {TRAIN_PATH}")
+
+    if not TEST_PATH.exists():
+        raise FileNotFoundError(f"Nije pronađen test skup: {TEST_PATH}")
 
     train_data = pd.read_csv(TRAIN_PATH)
     test_data = pd.read_csv(TEST_PATH)
+
+    validate_data(train_data, "Trening skup")
+    validate_data(test_data, "Test skup")
+
+    train_pixel_columns = [c for c in train_data.columns if c != "label"]
+    test_pixel_columns = [c for c in test_data.columns if c != "label"]
+
+    if train_pixel_columns != test_pixel_columns:
+        raise ValueError("Trening i test skup nemaju iste kolone piksela.")
 
     X_train = train_data.drop(columns=["label"]).to_numpy(dtype=np.float32)
     y_train = train_data["label"].to_numpy(dtype=np.int64)

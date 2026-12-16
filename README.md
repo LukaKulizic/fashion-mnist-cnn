@@ -43,7 +43,6 @@ Izvor podataka: [Fashion MNIST – Kaggle](https://www.kaggle.com/datasets/zalan
 fashion-mnist-cnn/
 ├── data/
 │   └── raw/
-├── experiments/
 ├── notebooks/
 │   └── 01_data_exploration.ipynb
 ├── results/
@@ -96,6 +95,8 @@ Analiza je obuhvatila:
 - Analizu vrednosti piksela (minimum, maksimum, prosek i standardna devijacija).
 - Analizu korelacije između osnovnih karakteristika slika.
 
+Analizom su pronađena 43 duplirana reda u trening skupu i jedan duplirani red u test skupu. Duplikati su identifikovani i evidentirani, ali nisu automatski uklonjeni iz podataka.
+
 5.2. Priprema podataka
 
 Za pripremu podataka napravljen je poseban Python modul `src/data_preprocessing.py`, koji omogućava ponovljivu obradu podataka.
@@ -103,6 +104,9 @@ Za pripremu podataka napravljen je poseban Python modul `src/data_preprocessing.
 Postupak pripreme obuhvata:
 
 - Učitavanje trening i test podataka iz CSV fajlova.
+- Proveru ispravnosti ulaznih podataka: postojanje potrebnih fajlova i kolona, očekivani broj piksela, nedostajuće vrednosti i numerička ispravnost podataka.
+- Proveru da su vrednosti piksela u opsegu 0–255 i da su oznake klasa celobrojne vrednosti od 0 do 9.
+- Proveru podudarnosti kolona piksela između trening i test skupa.
 - Normalizaciju vrednosti piksela sa opsega 0–255 na opseg 0–1.
 - Stratifikovanu podelu trening skupa na trening i validacioni skup u odnosu 80:20.
 - Promenu dimenzija slika u format 1 × 28 × 28, prilagođen CNN arhitekturi.
@@ -225,6 +229,8 @@ Rezultati poređenja sačuvani su u:
 
 - `results/cv_results.csv` – rezultati svih konfiguracija i fold-ova.
 - `results/cv_comparison.png` – grafičko poređenje konfiguracija.
+
+Detaljna istorija metrika tokom treniranja po epohama i foldovima dostupna je u MLflow-u, dok CSV izveštaj sadrži najbolje validacione rezultate za svaku konfiguraciju i fold.
 
 7.4. Optimizacija hiperparametara pomoću Random Search metode
 
